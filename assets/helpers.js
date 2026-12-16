@@ -56,5 +56,18 @@ const icon = (k, size = 18) =>
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const waLink = (n) => `https://wa.me/${String(n || '').replace(/[^\d]/g, '')}`;
 
-window.AMM = { photoUrl, parseLink, ICONS, icon, esc, waLink };
+/**
+ * Photo framing chosen in the admin: focus point (photoX/photoY, 0–100 %, default 50)
+ * and zoom (photoZoom, 1–3). Returned as CSS variables used by `.ph img` rules.
+ */
+function photoFrame(m) {
+  const n = (v, d, lo, hi) => { const x = Number(v); return Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : d; };
+  return { x: n(m?.photoX, 50, 0, 100), y: n(m?.photoY, 50, 0, 100), z: n(m?.photoZoom, 1, 1, 3) };
+}
+function photoStyle(m) {
+  const f = photoFrame(m);
+  return `--x:${f.x}%;--y:${f.y}%;--z:${f.z}`;
+}
+
+window.AMM = { photoUrl, photoFrame, photoStyle, parseLink, ICONS, icon, esc, waLink };
 })();

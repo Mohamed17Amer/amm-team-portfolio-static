@@ -10,6 +10,9 @@ No server, no Firebase, no build step: **double-click `index.html`** and it work
 | `data/team-data.js` | **All the data** (`window.AMM_DATA = {...}`). The only file that changes when you edit. |
 | `embed.js` | Team-cards widget for any page. |
 
+## Photo framing
+In the member editor: drag the photo, mouse wheel to zoom, or the sliders (`photoX`, `photoY`, `photoZoom`). Applied on the page, the widget and the poster.
+
 ## Editing
 1. Open `admin.html` and edit — changes are saved in the browser as a draft (open `index.html?preview=1` to see them).
 2. Export tab → **⬇ data/team-data.js** → replace `data/team-data.js` → commit/push.

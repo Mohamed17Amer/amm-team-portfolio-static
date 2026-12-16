@@ -19,7 +19,7 @@ h2{margin:0 0 4px;font-size:24px}.sub{color:var(--mut);margin:0 0 18px;font-size
 .c{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:transform .3s}
 .c:hover{transform:translateY(-4px)}
 .p{aspect-ratio:1/1;background:linear-gradient(135deg,#1b3a31,#2a2416);display:grid;place-items:center;font-size:48px;font-weight:900;color:#eef5f2}
-.p img{width:100%;height:100%;object-fit:cover;display:block}
+.p img{width:100%;height:100%;object-fit:cover;display:block;object-position:var(--x,50%) var(--y,50%);transform:scale(var(--z,1));transform-origin:var(--x,50%) var(--y,50%)}
 .i{padding:12px 14px 14px}.i b{display:block;font-size:16px}.r{color:var(--g);font-size:13px;font-weight:700}
 .t{font-size:11px;color:var(--gold);font-weight:800}
 .s{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
@@ -39,7 +39,7 @@ h2{margin:0 0 4px;font-size:24px}.sub{color:var(--mut);margin:0 0 18px;font-size
         (m.links || []).map(A.parseLink).filter(Boolean).map(function (l) {
           return `<a href="${A.esc(l.url)}" target="_blank" rel="noopener" title="${A.esc(l.label)}">${A.icon(l.key, 15)}</a>`;
         }).join('');
-      return `<div class="c"><div class="p">${src ? `<img src="${src}" alt="${A.esc(m.name)}" loading="lazy">` : A.esc((m.name || '?').charAt(0))}</div>
+      return `<div class="c"><div class="p">${src ? `<img src="${src}" alt="${A.esc(m.name)}" loading="lazy" style="${A.photoStyle(m)}">` : A.esc((m.name || '?').charAt(0))}</div>
         <div class="i">${m.team ? `<span class="t">${A.esc(m.team)}</span>` : ''}<b>${A.esc(pick(m, 'name'))}</b><span class="r">${A.esc(pick(m, 'role'))}</span><div class="s">${soc}</div></div></div>`;
     }).join('');
     root.innerHTML = `<style>${CSS}</style><div class="w ${host.dataset.theme === 'light' ? 'light' : ''}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}">

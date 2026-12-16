@@ -1,7 +1,7 @@
 // Local admin (no server): edits live in localStorage as a draft until you
 // download data/team-data.js and put it in the repo.
 (function () {
-  const { photoUrl, esc } = window.AMM;
+  const { photoUrl, photoStyle, esc } = window.AMM;
   const EX = window.AMMExport;
   const $ = (id) => document.getElementById(id);
   const KEY = 'amm_draft';
@@ -66,7 +66,7 @@
     const sub = kind === 'm' ? [item.role, item.team].filter(Boolean).join(' · ') : (item.tech || []).join(', ');
     return `<div class="row" draggable="true" data-id="${esc(item.id)}" data-kind="${kind}">
       <span class="handle" title="اسحب">⋮⋮</span>
-      <div class="av">${img ? `<img src="${photoUrl(img)}" alt="">` : initial(title)}</div>
+      <div class="av">${img ? `<img src="${photoUrl(img)}" alt="" style="${kind === 'm' ? photoStyle(item) : ''}">` : initial(title)}</div>
       <div class="t"><b>${esc(title)}</b><span>${esc(sub)}</span></div>
       ${item.visible === false ? '<span class="hid">مخفي</span>' : ''}
       <div class="ops">
@@ -124,6 +124,7 @@
   document.addEventListener('dragend', () => { dragEl?.classList.remove('drag'); dragEl = null; document.querySelectorAll('.row.over').forEach((r) => r.classList.remove('over')); });
 
   /* ---------- member editor ---------- */
+  const frameEd = window.AMMFrame.attach($('mAvatar'), $('mFrame'));
   let editing = null, mPhoto;
   function openMember(m) {
     editing = m || null; mPhoto = undefined;
@@ -134,7 +135,7 @@
     f.links.value = (v.links || []).join('\n');
     f.tasks.value = (v.tasks || []).join('\n');
     f.visible.checked = v.visible !== false;
-    setAvatar($('mAvatar'), v.photo, initial(v.name));
+    frameEd.set(v.photo, v, initial(v.name));
     $('mTitle').textContent = m ? `تعديل: ${m.name}` : 'عضو جديد';
     $('mDelete').hidden = !m;
     $('mDlg').showModal();
@@ -142,8 +143,8 @@
   $('addMember').onclick = () => openMember(null);
   $('mCancel').onclick = () => $('mDlg').close();
   $('mPick').onclick = () => $('mFile').click();
-  $('mNoPhoto').onclick = () => { mPhoto = null; setAvatar($('mAvatar'), null, initial($('mForm').name.value)); };
-  $('mFile').onchange = async (e) => { const file = e.target.files[0]; if (!file) return; mPhoto = await resizeImage(file); setAvatar($('mAvatar'), mPhoto, ''); e.target.value = ''; };
+  $('mNoPhoto').onclick = () => { mPhoto = null; frameEd.set(null, null, initial($('mForm').name.value)); };
+  $('mFile').onchange = async (e) => { const file = e.target.files[0]; if (!file) return; mPhoto = await resizeImage(file); frameEd.set(mPhoto, null, ''); e.target.value = ''; };
   $('mForm').onsubmit = (e) => {
     e.preventDefault();
     const f = e.target;
@@ -154,6 +155,7 @@
       skills: csv(f.skills.value), links: lines(f.links.value), tasks: lines(f.tasks.value), visible: f.visible.checked,
     };
     if (mPhoto !== undefined) data.photo = mPhoto;
+    Object.assign(data, frameEd.get());
     if (editing) Object.assign(editing, data);
     else state.team.push({ id: newId(), photo: null, ...data });
     $('mDlg').close(); persist('اتحفظ ✓'); renderMembers();
@@ -226,7 +228,7 @@
       const d = JSON.parse(await file.text());
       if (!Array.isArray(d.team)) throw new Error('الملف مفيهوش team');
       if (state.team.length && !confirm(`هيستبدل ${state.team.length} عضو بـ ${d.team.length} من الملف. تكمل؟`)) return;
-      state = { team: d.team.map((m) => ({ id: m.id || newId(), ...m })), projects: (d.projects || []).map((p) => ({ id: p.id || newId(), ...p })), settings: d.settings || {} };
+      state = { team: d.team.map((m) => ({ id: m.id || newId(), ...m })), projects: (d.projects && d.projects.length ? d.projects : state.projects).map((p) => ({ id: p.id || newId(), ...p })), settings: d.settings || {} };
       persist(`اتستورد ${state.team.length} عضو ✓`); renderAll();
     } catch (err) { alert('ملف غير صالح: ' + err.message); }
   };

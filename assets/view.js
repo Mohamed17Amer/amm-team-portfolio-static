@@ -1,6 +1,6 @@
 // Portfolio UI — classic script. Exposes window.AMMView.setData().
 (function () {
-const { photoUrl, parseLink, icon, esc, waLink } = window.AMM;
+const { photoUrl, photoStyle, parseLink, icon, esc, waLink } = window.AMM;
 // Portfolio UI. Pure rendering: gets its data through setData(), so the same
 // file runs on the live site and inside the offline single-file export.
 
@@ -61,7 +61,7 @@ function socials(m) {
 function photo(m, cls = '') {
   const src = photoUrl(m.photo);
   const ini = esc((m.name || '?').trim().charAt(0));
-  return `<div class="ph ${cls}">${src ? `<img src="${src}" alt="${esc(m.name)}" loading="lazy">` : `<div class="ini">${ini}</div>`}${m.team ? `<span class="badge">${esc(m.team)}</span>` : ''}</div>`;
+  return `<div class="ph ${cls}">${src ? `<img src="${src}" alt="${esc(m.name)}" loading="lazy" style="${photoStyle(m)}">` : `<div class="ini">${ini}</div>`}${m.team ? `<span class="badge">${esc(m.team)}</span>` : ''}</div>`;
 }
 
 function render() {
